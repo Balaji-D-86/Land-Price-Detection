@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Create Account – LandValue{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="min-height:80vh; display:flex; align-items:center;">
+    <div class="row w-100 justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card-dark overflow-hidden">
+                <div style="background:linear-gradient(135deg, var(--gold), var(--gold-light)); padding:2rem; text-align:center;">
+                    <i class="bi bi-person-plus-fill" style="font-size:2.5rem; color:#000;"></i>
+                    <h2 class="serif mt-2 mb-1" style="font-size:1.7rem; color:#000;">Join LandValue</h2>
+                    <p class="small mb-0" style="color:rgba(0,0,0,0.6);">Create your free account today</p>
+                </div>
+                <div class="p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" name="username" class="form-control" placeholder="Choose a username" required autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="password1" class="form-control" placeholder="Create a password" required>
+                            <div class="form-text" style="color:var(--text-muted); font-size:0.78rem;">
+                                Min 8 characters. Can't be too similar to username.
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" name="password2" class="form-control" placeholder="Repeat your password" required>
+                        </div>
+                        {% if form.errors %}
+                        <div class="alert py-2 small mb-3" style="background:rgba(218,54,51,0.1);border:1px solid rgba(218,54,51,0.3);color:#f85149;">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            <strong>Please fix:</strong>
+                            <ul class="mb-0 mt-1">
+                                {% for f in form %}{% for e in f.errors %}<li>{{ e }}</li>{% endfor %}{% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        <button type="submit" class="btn-gold btn w-100 py-2">
+                            <i class="bi bi-person-check me-2"></i>Create My Account
+                        </button>
+                    </form>
+                    <hr style="border-color:var(--border); margin:1.25rem 0;">
+                    <p class="text-center small mb-0" style="color:var(--text-muted);">
+                        Already have an account?
+                        <a href="{% url 'login' %}" style="color:var(--gold); font-weight:600;">Sign In</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

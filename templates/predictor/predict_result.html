@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% block title %}Price Result – {{ location }} – LandValue{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <!-- Back link -->
+    <a href="{% url 'predict_form' %}" class="small" style="color:var(--text-muted);">
+        <i class="bi bi-arrow-left me-1"></i>New Prediction
+    </a>
+
+    <div class="row g-4 mt-1">
+
+        <!-- ── LEFT: Main Result ──────────────────────────────────────── -->
+        <div class="col-lg-7">
+
+            <!-- Big price card -->
+            <div class="card-dark p-5 text-center mb-4"
+                 style="border-color:rgba(201,168,76,0.4);
+                        background: radial-gradient(ellipse at center, #1a1500 0%, var(--dark-2) 70%);">
+                <p class="small text-uppercase fw-bold mb-3"
+                   style="color:var(--gold); letter-spacing:3px;">Estimated Market Value</p>
+                <div class="price-tag mb-2" style="font-size:3.5rem;">
+                    {{ formatted_price }}
+                </div>
+                <p class="mb-3" style="color:var(--text-muted);">
+                    {{ formatted_ppsqy }} per sq. yard
+                </p>
+
+                <!-- Confidence badge -->
+                <span class="badge px-3 py-2"
+                      style="font-size:0.85rem;
+                             background:{% if result.confidence_level == 'High' %}rgba(46,160,67,0.2){% elif result.confidence_level == 'Medium' %}rgba(201,168,76,0.2){% else %}rgba(218,54,51,0.2){% endif %};
+                             color:{% if result.confidence_level == 'High' %}var(--green){% elif result.confidence_level == 'Medium' %}var(--gold){% else %}#f85149{% endif %};">
+                    {% if result.confidence_level == 'High' %}✅{% elif result.confidence_level == 'Medium' %}⚡{% else %}⚠️{% endif %}
+                    {{ result.confidence_level }} Confidence
+                    — based on {{ result.data_points_used }} data points
+                </span>
+
+                <!-- Action buttons -->
+                <div class="d-flex gap-3 justify-content-center mt-4">
+                    <a href="{% url 'predict_form' %}" class="btn-outline-gold btn">
+                        <i class="bi bi-arrow-repeat me-1"></i>New Prediction
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="btn-outline-gold btn">
+                        <i class="bi bi-clock-history me-1"></i>My History
+                    </a>
+                </div>
+            </div>
+
+            <!-- Summary of inputs -->
+            <div class="card-dark p-4 mb-4">
+                <h5 class="serif mb-3" style="color:var(--gold);">
+                    <i class="bi bi-list-ul me-2"></i>Input Summary
+                </h5>
+                <div class="row g-2 small">
+                    <div class="col-6">
+                        <div class="p-2 rounded" style="background:var(--dark-3);">
+                            <span style="color:var(--text-muted);">📍 Location</span><br>
+                            <strong>{{ location }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 rounded" style="background:var(--dark-3);">
+                            <span style="color:var(--text-muted);">📐 Land Size</span><br>
+                            <strong>{{ land_size }} sq. yards</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 rounded" style="background:var(--dark-3);">
+                            <span style="color:var(--text-muted);">🏷️ Land Type</span><br>
+                            <strong>{{ land_type|title }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 rounded" style="background:var(--dark-3);">
+                            <span style="color:var(--text-muted);">🛣️ Road Access</span><br>
+                            <strong>{% if road_access %}Yes ✅{% else %}No ❌{% endif %}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 rounded" style="background:var(--dark-3);">
+                            <span style="color:var(--text-muted);">🏙️ Distance from City</span><br>
+                            <strong>{{ distance_from_city }} km</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 rounded" style="background:var(--dark-3);">
+                            <span style="color:var(--text-muted);">🏢 Facilities</span><br>
+                            <strong>
+                                {% if near_school %}🏫 {% endif %}
+                                {% if near_hospital %}🏥 {% endif %}
+                                {% if near_market %}🛒 {% endif %}
+                                {% if near_highway %}🛣️ {% endif %}
+                                {% if not near_school and not near_hospital and not near_market and not near_highway %}None{% endif %}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── RIGHT: Breakdown & Comparison ─────────────────────────── -->
+        <div class="col-lg-5">
+
+            <!-- Price Breakdown -->
+            <div class="card-dark p-4 mb-4">
+                <h5 class="serif mb-4" style="color:var(--gold);">
+                    <i class="bi bi-bar-chart me-2"></i>Price Breakdown
+                    <span class="small fw-normal ms-1" style="font-family:'DM Sans',sans-serif;color:var(--text-muted);">(per sq. yard)</span>
+                </h5>
+
+                {% with bd=result.breakdown %}
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span style="color:var(--text-muted);">Base price (from dataset)</span>
+                        <strong>₹{{ bd.base_price_per_sqyard|floatformat:0 }}</strong>
+                    </div>
+                    <div class="progress" style="height:6px; background:var(--dark-3);">
+                        <div class="progress-bar" style="width:60%; background:var(--blue);"></div>
+                    </div>
+                </div>
+
+                {% if bd.facility_bonus_per_sqyard > 0 %}
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span style="color:var(--green);">+ Facility bonus</span>
+                        <strong style="color:var(--green);">+₹{{ bd.facility_bonus_per_sqyard|floatformat:0 }}</strong>
+                    </div>
+                    <div class="progress" style="height:6px; background:var(--dark-3);">
+                        <div class="progress-bar" style="width:{% widthratio bd.facility_bonus_per_sqyard bd.base_price_per_sqyard 100 %}%; background:var(--green);"></div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if bd.road_bonus_per_sqyard > 0 %}
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span style="color:var(--green);">+ Road access bonus</span>
+                        <strong style="color:var(--green);">+₹{{ bd.road_bonus_per_sqyard|floatformat:0 }}</strong>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if bd.distance_penalty_per_sqyard > 0 %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span style="color:#f85149;">– Distance penalty</span>
+                        <strong style="color:#f85149;">-₹{{ bd.distance_penalty_per_sqyard|floatformat:0 }}</strong>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span style="color:var(--text-muted);">× Type multiplier ({{ land_type }})</span>
+                        <strong>×{{ bd.type_multiplier }}</strong>
+                    </div>
+                </div>
+
+                <hr style="border-color:var(--border);">
+                <div class="d-flex justify-content-between">
+                    <span style="color:var(--text-muted); font-size:0.9rem;">Final per sq. yard</span>
+                    <strong style="color:var(--gold); font-size:1.1rem;">₹{{ bd.final_price_per_sqyard|floatformat:0 }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <span style="color:var(--text-muted); font-size:0.9rem;">× Land size ({{ land_size }} sq.yd)</span>
+                    <strong style="color:var(--gold); font-size:1.1rem;">= {{ formatted_price }}</strong>
+                </div>
+                {% endwith %}
+            </div>
+
+            <!-- Area Comparison -->
+            {% if comparison %}
+            <div class="card-dark p-4">
+                <h5 class="serif mb-3" style="color:var(--gold);">
+                    <i class="bi bi-arrow-left-right me-2"></i>Area Comparison
+                </h5>
+                {% for c in comparison %}
+                <div class="mb-3 p-3 rounded" style="background:var(--dark-3);">
+                    <div class="small mb-1" style="color:var(--text-muted);">{{ c.label }}</div>
+                    <div class="fw-bold" style="color:var(--text); font-size:1.05rem;">
+                        ₹{{ c.avg_price|floatformat:0 }}
+                        <span class="small fw-normal" style="color:var(--text-muted);">avg price</span>
+                    </div>
+                    <div class="small" style="color:var(--text-muted);">Based on {{ c.count }} records</div>
+                </div>
+                {% endfor %}
+
+                {% if result.similar_avg_price > 0 %}
+                <div class="p-3 rounded" style="background:rgba(201,168,76,0.08); border:1px solid rgba(201,168,76,0.2);">
+                    <div class="small mb-1" style="color:var(--gold);">Your predicted price</div>
+                    <div class="fw-bold" style="color:var(--gold); font-size:1.05rem;">
+                        {{ formatted_price }}
+                    </div>
+                    <div class="small" style="color:var(--text-muted);">
+                        Vs. area avg: {{ formatted_similar }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="mt-4 p-3 rounded" style="background:var(--dark-2); border:1px solid var(--border);">
+        <p class="small mb-0" style="color:var(--text-muted);">
+            <i class="bi bi-info-circle me-1"></i>
+            <strong>Disclaimer:</strong> This estimate is generated by an algorithm and is for
+            reference only. Actual market prices may vary based on legal status, soil quality,
+            frontage, shape, and current market conditions. Consult a licensed property valuer
+            for official assessments.
+        </p>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,286 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║        LANDVALUE – LAND PRICE DETECTION SYSTEM                         ║
+║        Complete Setup & Run Guide  (Student Edition)                   ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 1 – PREREQUISITES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Python 3.10+   →  https://python.org/downloads/
+   Windows: tick "Add Python to PATH" during install.
+   Verify:  python --version
+
+2. pip            →  usually bundled with Python
+   Verify:  pip --version
+
+3. Git (optional) →  https://git-scm.com/
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 2 – STEP-BY-STEP SETUP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1 – Extract project
+─────────────────────────
+Unzip land_price_project.zip to a folder:
+  Windows: C:\Projects\land_price\
+  Mac/Linux: ~/Projects/land_price/
+
+
+STEP 2 – Open Terminal in project folder
+─────────────────────────────────────────
+  cd C:\Projects\land_price       (Windows)
+  cd ~/Projects/land_price        (Mac/Linux)
+
+
+STEP 3 – Create virtual environment
+─────────────────────────────────────
+  python -m venv venv
+
+  Activate:
+    Windows:   venv\Scripts\activate
+    Mac/Linux: source venv/bin/activate
+
+  ✅ You'll see (venv) prefix in your terminal.
+
+
+STEP 4 – Install packages
+──────────────────────────
+  pip install Django==4.2.7
+  pip install Pillow==10.1.0
+
+  # MySQL only (skip for SQLite):
+  pip install mysqlclient==2.2.0
+
+  # Optional ML features:
+  # pip install scikit-learn numpy pandas
+
+
+STEP 5 – Choose database
+──────────────────────────
+  OPTION A – SQLite (zero setup, recommended for students)
+    Nothing to do. SQLite file is auto-created.
+
+  OPTION B – MySQL
+    a. Install MySQL Server from https://dev.mysql.com/downloads/
+    b. Run the setup script:
+         mysql -u root -p < mysql_setup.sql
+    c. In land_price/settings.py, comment out the SQLite block
+       and uncomment + fill in the MySQL block.
+
+
+STEP 6 – Create database tables
+─────────────────────────────────
+  python manage.py makemigrations
+  python manage.py migrate
+
+
+STEP 7 – Load sample data  (40 land records + 12 listings)
+────────────────────────────────────────────────────────────
+  python manage.py seed_data
+
+
+STEP 8 – Generate placeholder images  (optional but nice)
+───────────────────────────────────────────────────────────
+  python generate_placeholder_images.py
+
+
+STEP 9 – Create admin account
+───────────────────────────────
+  python manage.py createsuperuser
+  (Enter username, skip email, set password)
+
+
+STEP 10 – Start server
+───────────────────────
+  python manage.py runserver
+
+  Open: http://localhost:8000
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 3 – USING THE APPLICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Pages:
+  /               Home – hero, featured listings, type categories
+  /register/      Create account
+  /login/         Sign in
+  /predict/       Land price prediction form  (login required)
+  /predict/result/ Prediction result page
+  /listings/      Browse all land listings
+  /listings/<id>/ Single listing detail
+  /dashboard/     User history & stats         (login required)
+  /admin/         Django admin panel           (admin only)
+
+How to predict a land price:
+  1. Log in (or register)
+  2. Click "Predict Price" in the navbar
+  3. Enter: location, size, type, road access, facilities, distance
+  4. Click "Calculate Estimated Price"
+  5. Result page shows: predicted price, breakdown, comparison
+
+How to add listings via Admin:
+  1. Go to http://localhost:8000/admin/
+  2. Click "Land Listings" → "Add Land Listing"
+  3. Fill in title, location, area, price, type, description
+  4. Upload an image (optional)
+  5. Tick "Is featured" to show on home page
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 4 – PROJECT STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+land_price/                           ← project root
+│
+├── manage.py                         ← run all Django commands here
+├── requirements.txt
+├── mysql_setup.sql
+├── generate_placeholder_images.py
+├── README.md
+├── SETUP_GUIDE.txt                   ← this file
+│
+├── land_price/                       ← project config package
+│   ├── settings.py                   ← database, apps, media settings
+│   ├── urls.py                       ← root URL dispatcher
+│   └── wsgi.py
+│
+├── predictor/                        ← main app
+│   ├── models.py                     ← LandData, PredictionHistory, LandListing
+│   ├── views.py                      ← all page logic (9 views)
+│   ├── urls.py                       ← 10 URL patterns
+│   ├── admin.py                      ← admin panel config
+│   ├── apps.py
+│   ├── prediction_engine.py          ← price algorithm (rule-based)
+│   └── management/commands/
+│       └── seed_data.py              ← 40 data records + 12 listings
+│
+├── templates/
+│   ├── base.html                     ← master layout (dark gold theme)
+│   ├── 404.html / 500.html
+│   ├── registration/
+│   │   ├── login.html
+│   │   └── register.html
+│   └── predictor/
+│       ├── home.html
+│       ├── predict_form.html
+│       ├── predict_result.html
+│       ├── listings.html
+│       ├── listing_detail.html
+│       ├── dashboard.html
+│
+├── static/
+│   ├── css/custom.css
+│   └── js/main.js                    ← facility toggle, unit converter,
+│                                        live estimate, counter animation
+└── media/
+    └── land_images/                  ← uploaded / generated images
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 5 – PREDICTION ALGORITHM EXPLAINED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+File: predictor/prediction_engine.py
+
+Step 1 – Find reference data
+  Query LandData table. Prefer exact location match, then same type.
+
+Step 2 – Base price per sq. yard
+  Average price_per_sqyard from matching records.
+  Falls back to defaults if no data: Residential ₹4,000 / Commercial ₹7,000 / etc.
+
+Step 3 – Add facility bonuses (₹ per sq. yard)
+  Near School   + ₹200
+  Near Hospital + ₹250
+  Near Market   + ₹300
+  Near Highway  + ₹180
+  Road Access   + ₹350
+
+Step 4 – Subtract distance penalty
+  Distance from city (km) × ₹150 per km per sq. yard
+
+Step 5 – Apply land type multiplier
+  Residential  × 1.00
+  Commercial   × 1.65
+  Agricultural × 0.45
+  Industrial   × 1.35
+
+Step 6 – Final calculation
+  price_per_sqyard = (base + bonuses − penalty) × type_multiplier
+  total_price      = price_per_sqyard × land_size
+
+Formula summary:
+  Total = size × [(base_avg + Σfacility_bonus + road_bonus − dist×150)] × type_mult
+
+Confidence levels:
+  High   – 1+ records matching exact location AND type
+  Medium – records matching type only (any location)
+  Low    – no type match; using overall average
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 6 – DATABASE MODELS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+LandData  (training dataset)
+  location, land_size, land_type, road_access
+  near_school, near_hospital, near_market, near_highway
+  distance_from_city, price, price_per_sqyard  ← auto-calculated
+
+PredictionHistory  (every user query)
+  user (FK), location, land_size, land_type, road_access, facilities
+  distance_from_city, predicted_price, price_per_sqyard
+  confidence_level, predicted_at
+
+LandListing  (gallery)
+  title, location, area, land_type, price
+  road_access, description, image, is_featured, contact_number
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 7 – COMMON COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  python manage.py runserver          Start development server
+  python manage.py migrate            Apply DB migrations
+  python manage.py makemigrations     Detect model changes
+  python manage.py seed_data          Load sample data
+  python manage.py createsuperuser    Create admin account
+  python manage.py shell              Interactive Python shell
+  python manage.py check              Check for config errors
+  python generate_placeholder_images.py   Create sample images
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 8 – TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"No module named django"
+  → Activate virtual environment first.
+
+"Table does not exist"
+  → python manage.py migrate
+
+"No listings on home page"
+  → python manage.py seed_data
+
+Images not showing
+  → Ensure DEBUG=True in settings.py
+  → Run: python generate_placeholder_images.py
+
+Port 8000 in use
+  → python manage.py runserver 8080
+
+MySQL access denied
+  → Check password in settings.py matches mysql_setup.sql
+
+"ModuleNotFoundError: No module named 'predictor'"
+  → Make sure you are inside the land_price/ folder when running manage.py
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Built as a Student Academic Project
+Stack: Python 3 · Django 4.2 · Bootstrap 5 · SQLite / MySQL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

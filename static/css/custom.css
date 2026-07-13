@@ -1,0 +1,15 @@
+/*
+ * custom.css – LandValue | Land Price Detection System
+ * Additional styles that supplement base.html
+ */
+
+/* Print: hide nav / footer */
+@media print {
+    .navbar, footer, .btn, .flash-container { display: none !important; }
+    body { background: white !important; color: #000 !important; }
+    .card-dark { border: 1px solid #ccc !important; background: white !important; }
+}
+
+/* Smooth page transitions */
+main { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

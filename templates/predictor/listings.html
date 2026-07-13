@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Land Listings – LandValue{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="mb-5">
+        <h1 class="section-title">Land Listings</h1>
+        <div class="gold-line"></div>
+        <p class="mt-2" style="color:var(--text-muted);">Browse available land plots across major Indian cities.</p>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="card-dark p-3 mb-5">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="background:var(--dark-3);border:1px solid var(--border);border-right:none;color:var(--text-muted);">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="search" class="form-control" value="{{ search }}"
+                           placeholder="Search by title or location..." style="border-left:none;">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Land Type</label>
+                <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    {% for val, label in type_choices %}
+                    <option value="{{ val }}" {% if filter_type == val %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn-gold btn flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i>Filter
+                </button>
+                {% if search or filter_type %}
+                <a href="{% url 'listings' %}" class="btn-outline-gold btn">
+                    <i class="bi bi-x"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Results count -->
+    {% if search or filter_type %}
+    <p class="small mb-3" style="color:var(--text-muted);">
+        Showing {{ listings|length }} result(s)
+        {% if search %} for "{{ search }}"{% endif %}
+        {% if filter_type %} in {{ filter_type|title }}{% endif %}
+    </p>
+    {% endif %}
+
+    <!-- Listings grid -->
+    <div class="row g-4">
+        {% for listing in listings %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card-dark h-100">
+                {% if listing.image %}
+                <img src="{{ listing.image.url }}" alt="{{ listing.title }}" class="listing-img">
+                {% else %}
+                <div class="listing-img-placeholder">
+                    {% if listing.land_type == 'residential' %}🏘️
+                    {% elif listing.land_type == 'commercial' %}🏢
+                    {% elif listing.land_type == 'agricultural' %}🌾
+                    {% else %}🏭{% endif %}
+                </div>
+                {% endif %}
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge-type badge-{{ listing.land_type }}">
+                            {{ listing.get_land_type_display }}
+                        </span>
+                        {% if listing.road_access %}
+                        <span class="small" style="color:var(--green);">
+                            <i class="bi bi-check-circle me-1"></i>Road Access
+                        </span>
+                        {% endif %}
+                    </div>
+                    <h5 class="serif mt-2 mb-1">{{ listing.title }}</h5>
+                    <p class="small mb-3" style="color:var(--text-muted);">
+                        <i class="bi bi-geo-alt me-1"></i>{{ listing.location }}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="small" style="color:var(--text-muted);">
+                            <i class="bi bi-rulers me-1"></i>{{ listing.area }} sq.yd
+                        </span>
+                        <span class="small" style="color:var(--text-muted);">
+                            ₹{{ listing.price_per_sqyard|floatformat:0 }}/sq.yd
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="price-tag" style="font-size:1.5rem;">
+                            ₹{{ listing.price|floatformat:0 }}
+                        </span>
+                        <a href="{% url 'listing_detail' listing.id %}" class="btn-outline-gold btn btn-sm">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div style="font-size:4rem; margin-bottom:1rem;">🏜️</div>
+            <h4 class="serif">No listings found</h4>
+            <p style="color:var(--text-muted);">Try adjusting your search or filters.</p>
+            <a href="{% url 'listings' %}" class="btn-gold btn mt-2">Clear Filters</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}{{ listing.title }} – LandValue{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <!-- Breadcrumb -->
+    <nav class="mb-4">
+        <span class="small" style="color:var(--text-muted);">
+            <a href="{% url 'listings' %}" style="color:var(--text-muted);">Listings</a>
+            <i class="bi bi-chevron-right mx-2" style="font-size:0.7rem;"></i>
+            <span style="color:var(--text);">{{ listing.title }}</span>
+        </span>
+    </nav>
+
+    <div class="row g-5">
+
+        <!-- LEFT: Image + Quick Facts -->
+        <div class="col-lg-5">
+            <!-- Image -->
+            <div class="rounded-3 overflow-hidden mb-4" style="border:1px solid var(--border);">
+                {% if listing.image %}
+                <img src="{{ listing.image.url }}" alt="{{ listing.title }}"
+                     style="width:100%; height:340px; object-fit:cover;">
+                {% else %}
+                <div style="height:340px; background:linear-gradient(135deg,var(--dark-3),#1c2430);
+                             display:flex; align-items:center; justify-content:center; font-size:6rem;">
+                    {% if listing.land_type == 'residential' %}🏘️
+                    {% elif listing.land_type == 'commercial' %}🏢
+                    {% elif listing.land_type == 'agricultural' %}🌾
+                    {% else %}🏭{% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Quick info grid -->
+            <div class="row g-3 mb-4">
+                <div class="col-6">
+                    <div class="stat-card">
+                        <div style="font-size:1.5rem;">📐</div>
+                        <div class="stat-number" style="font-size:1.4rem; margin-top:4px;">{{ listing.area }}</div>
+                        <div class="small" style="color:var(--text-muted);">sq. yards</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card">
+                        <div style="font-size:1.5rem;">
+                            {% if listing.land_type == 'residential' %}🏘️
+                            {% elif listing.land_type == 'commercial' %}🏢
+                            {% elif listing.land_type == 'agricultural' %}🌾
+                            {% else %}🏭{% endif %}
+                        </div>
+                        <div class="fw-semibold mt-1" style="font-size:0.9rem;">{{ listing.get_land_type_display }}</div>
+                        <div class="small" style="color:var(--text-muted);">Land Type</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card">
+                        <div style="font-size:1.5rem;">🛣️</div>
+                        <div class="fw-semibold mt-1" style="{% if listing.road_access %}color:var(--green){% else %}color:#f85149{% endif %};">
+                            {% if listing.road_access %}Yes{% else %}No{% endif %}
+                        </div>
+                        <div class="small" style="color:var(--text-muted);">Road Access</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card">
+                        <div style="font-size:1.5rem;">💰</div>
+                        <div class="fw-semibold mt-1" style="font-size:0.9rem; color:var(--gold);">{{ price_per_sqyard }}</div>
+                        <div class="small" style="color:var(--text-muted);">per sq. yard</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact -->
+            {% if listing.contact_number %}
+            <div class="card-dark p-3 text-center">
+                <p class="small mb-2" style="color:var(--text-muted);">Interested? Contact the seller</p>
+                <a href="tel:{{ listing.contact_number }}" class="btn-gold btn w-100">
+                    <i class="bi bi-telephone me-2"></i>{{ listing.contact_number }}
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- RIGHT: Details -->
+        <div class="col-lg-7">
+            <div class="mb-3">
+                <span class="badge-type badge-{{ listing.land_type }}">{{ listing.get_land_type_display }}</span>
+                {% if listing.is_featured %}
+                <span class="badge ms-2" style="background:rgba(201,168,76,0.2); color:var(--gold); font-size:0.75rem;">⭐ Featured</span>
+                {% endif %}
+            </div>
+
+            <h1 class="serif mb-2" style="font-size:2rem; font-weight:700;">{{ listing.title }}</h1>
+            <p class="mb-4" style="color:var(--text-muted);">
+                <i class="bi bi-geo-alt-fill me-1" style="color:var(--gold);"></i>{{ listing.location }}
+            </p>
+
+            <!-- Price highlight -->
+            <div class="p-4 rounded-3 mb-4"
+                 style="background:radial-gradient(ellipse at left,#1a1500,var(--dark-2));
+                        border:1px solid rgba(201,168,76,0.3);">
+                <p class="small mb-1" style="color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Asking Price</p>
+                <div class="price-tag" style="font-size:3rem;">₹{{ listing.price|floatformat:0 }}</div>
+            </div>
+
+            <!-- Description -->
+            {% if listing.description %}
+            <div class="mb-4">
+                <h5 class="serif mb-2" style="color:var(--gold);">About This Plot</h5>
+                <p style="color:var(--text-muted); line-height:1.8;">{{ listing.description }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Predict price button -->
+            {% if user.is_authenticated %}
+            <a href="{% url 'predict_form' %}" class="btn-outline-gold btn px-4 py-2 me-3">
+                <i class="bi bi-calculator me-2"></i>Predict a Similar Price
+            </a>
+            {% else %}
+            <a href="{% url 'register' %}" class="btn-gold btn px-4 py-2">
+                <i class="bi bi-calculator me-2"></i>Login to Predict Price
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Similar Listings -->
+    {% if similar %}
+    <div class="mt-5 pt-3">
+        <h3 class="serif mb-4" style="color:var(--text);">Similar Listings</h3>
+        <div class="row g-4">
+            {% for s in similar %}
+            <div class="col-md-6 col-lg-3">
+                <div class="card-dark h-100">
+                    <div class="listing-img-placeholder" style="height:140px; font-size:2.5rem;">
+                        {% if s.land_type == 'residential' %}🏘️
+                        {% elif s.land_type == 'commercial' %}🏢
+                        {% elif s.land_type == 'agricultural' %}🌾
+                        {% else %}🏭{% endif %}
+                    </div>
+                    <div class="p-3">
+                        <div class="small fw-semibold mb-1">{{ s.title|truncatechars:40 }}</div>
+                        <div class="small mb-2" style="color:var(--text-muted);">
+                            <i class="bi bi-geo-alt me-1"></i>{{ s.location|truncatechars:30 }}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span style="color:var(--gold); font-weight:700;">₹{{ s.price|floatformat:0 }}</span>
+                            <a href="{% url 'listing_detail' s.id %}" class="btn-outline-gold btn btn-sm" style="font-size:0.75rem;">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

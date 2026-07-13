@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}LandValue – Smart Land Price Detection System{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO ══════════════════════════════════════════════════════════════ -->
+<section style="min-height: 92vh; display:flex; align-items:center; position:relative; overflow:hidden;
+                background: radial-gradient(ellipse at 60% 50%, #1a2030 0%, var(--dark) 70%);">
+    <!-- Background grid pattern -->
+    <div style="position:absolute; inset:0; opacity:0.04;
+                background-image: linear-gradient(var(--gold) 1px, transparent 1px),
+                linear-gradient(90deg, var(--gold) 1px, transparent 1px);
+                background-size: 60px 60px;"></div>
+
+    <div class="container position-relative">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <p class="small text-uppercase fw-bold mb-3 letter-spacing-2"
+                   style="color:var(--gold); letter-spacing:3px;">
+                    AI-Powered Land Valuation
+                </p>
+                <h1 style="font-family:'Cormorant Garamond',serif; font-size:clamp(2.5rem,5vw,4rem);
+                           font-weight:700; line-height:1.15; color:var(--text);">
+                    Know Your<br>
+                    Land's True<br>
+                    <span style="color:var(--gold);">Market Value</span>
+                </h1>
+                <p class="mt-4 mb-5" style="color:var(--text-muted); font-size:1.08rem; max-width:460px; line-height:1.75;">
+                    Enter land details — location, size, type and nearby facilities —
+                    and get an instant, data-driven price estimate in seconds.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'predict_form' %}" class="btn-gold btn px-4 py-2">
+                        <i class="bi bi-calculator me-2"></i>Predict Land Price
+                    </a>
+                    {% else %}
+                    <a href="{% url 'register' %}" class="btn-gold btn px-4 py-2">
+                        <i class="bi bi-person-plus me-2"></i>Get Started Free
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'listings' %}"
+                       class="btn-outline-gold btn px-4 py-2">
+                        <i class="bi bi-grid me-2"></i>Browse Listings
+                    </a>
+                </div>
+
+                <!-- Stats row -->
+                <div class="d-flex gap-5 mt-5 pt-2">
+                    <div>
+                        <div class="stat-number">{{ total_data_points }}+</div>
+                        <div class="small" style="color:var(--text-muted);">Data Points</div>
+                    </div>
+                    <div style="width:1px; background:var(--border);"></div>
+                    <div>
+                        <div class="stat-number">{{ locations_covered }}+</div>
+                        <div class="small" style="color:var(--text-muted);">Cities Covered</div>
+                    </div>
+                    <div style="width:1px; background:var(--border);"></div>
+                    <div>
+                        <div class="stat-number">{{ total_predictions }}+</div>
+                        <div class="small" style="color:var(--text-muted);">Predictions Made</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: feature highlights card -->
+            <div class="col-lg-5 offset-lg-1">
+                <div class="card-dark p-4" style="border-color:rgba(201,168,76,0.3);">
+                    <h4 class="serif mb-4" style="color:var(--gold);">How It Works</h4>
+                    {% for step, icon, title, desc in steps %}{% endfor %}
+                    <div class="d-flex gap-3 mb-3">
+                        <div style="width:40px;height:40px;background:rgba(201,168,76,0.1);
+                                    border:1px solid rgba(201,168,76,0.3);border-radius:8px;
+                                    display:flex;align-items:center;justify-content:center;
+                                    flex-shrink:0;font-size:1.2rem;">📍</div>
+                        <div>
+                            <div class="fw-semibold" style="font-size:0.95rem;">Enter Land Details</div>
+                            <div class="small" style="color:var(--text-muted);">Location, size, type & nearby facilities</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 mb-3">
+                        <div style="width:40px;height:40px;background:rgba(201,168,76,0.1);
+                                    border:1px solid rgba(201,168,76,0.3);border-radius:8px;
+                                    display:flex;align-items:center;justify-content:center;
+                                    flex-shrink:0;font-size:1.2rem;">🤖</div>
+                        <div>
+                            <div class="fw-semibold" style="font-size:0.95rem;">AI Analysis</div>
+                            <div class="small" style="color:var(--text-muted);">Algorithm compares with 40+ data points</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 mb-4">
+                        <div style="width:40px;height:40px;background:rgba(201,168,76,0.1);
+                                    border:1px solid rgba(201,168,76,0.3);border-radius:8px;
+                                    display:flex;align-items:center;justify-content:center;
+                                    flex-shrink:0;font-size:1.2rem;">💰</div>
+                        <div>
+                            <div class="fw-semibold" style="font-size:0.95rem;">Instant Price Estimate</div>
+                            <div class="small" style="color:var(--text-muted);">Get predicted value with confidence score</div>
+                        </div>
+                    </div>
+
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn-gold btn w-100">
+                        <i class="bi bi-arrow-right-circle me-2"></i>Start Predicting — Free
+                    </a>
+                    {% else %}
+                    <a href="{% url 'predict_form' %}" class="btn-gold btn w-100">
+                        <i class="bi bi-calculator me-2"></i>Predict Now
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ FEATURED LISTINGS ═════════════════════════════════════════════════ -->
+<section class="py-5" style="background:var(--dark-2); border-top:1px solid var(--border);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <h2 class="section-title mb-0">Featured Listings</h2>
+                <div class="gold-line"></div>
+            </div>
+            <a href="{% url 'listings' %}" class="btn-outline-gold btn btn-sm">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for listing in featured_listings %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card-dark h-100">
+                    {% if listing.image %}
+                    <img src="{{ listing.image.url }}" alt="{{ listing.title }}" class="listing-img">
+                    {% else %}
+                    <div class="listing-img-placeholder">
+                        {% if listing.land_type == 'residential' %}🏘️
+                        {% elif listing.land_type == 'commercial' %}🏢
+                        {% elif listing.land_type == 'agricultural' %}🌾
+                        {% else %}🏭{% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge-type badge-{{ listing.land_type }}">
+                                {{ listing.get_land_type_display }}
+                            </span>
+                            <span class="small" style="color:var(--text-muted);">
+                                <i class="bi bi-rulers me-1"></i>{{ listing.area }} sq.yd
+                            </span>
+                        </div>
+                        <h5 class="serif mt-2 mb-1" style="font-size:1.15rem;">
+                            {{ listing.title }}
+                        </h5>
+                        <p class="small mb-3" style="color:var(--text-muted);">
+                            <i class="bi bi-geo-alt me-1"></i>{{ listing.location }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="price-tag" style="font-size:1.6rem;">
+                                ₹{{ listing.price|floatformat:0 }}
+                            </span>
+                            <a href="{% url 'listing_detail' listing.id %}"
+                               class="btn-outline-gold btn btn-sm">Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-4">
+                <p style="color:var(--text-muted);">No listings yet. Add them via the <a href="/admin/">admin panel</a>.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ═══ LAND TYPE CATEGORIES ══════════════════════════════════════════════ -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Browse by Land Type</h2>
+            <div class="gold-line mx-auto"></div>
+        </div>
+        <div class="row g-3">
+            {% for val, label, icon, desc in category_list %}{% endfor %}
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'listings' %}?type=residential" class="text-decoration-none">
+                    <div class="card-dark p-4 text-center h-100">
+                        <div style="font-size:2.5rem; margin-bottom:0.75rem;">🏘️</div>
+                        <div class="fw-semibold mb-1">Residential</div>
+                        <div class="small" style="color:var(--text-muted);">Plots, villas & homes</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'listings' %}?type=commercial" class="text-decoration-none">
+                    <div class="card-dark p-4 text-center h-100">
+                        <div style="font-size:2.5rem; margin-bottom:0.75rem;">🏢</div>
+                        <div class="fw-semibold mb-1">Commercial</div>
+                        <div class="small" style="color:var(--text-muted);">Shops, offices & showrooms</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'listings' %}?type=agricultural" class="text-decoration-none">
+                    <div class="card-dark p-4 text-center h-100">
+                        <div style="font-size:2.5rem; margin-bottom:0.75rem;">🌾</div>
+                        <div class="fw-semibold mb-1">Agricultural</div>
+                        <div class="small" style="color:var(--text-muted);">Farms & cultivation land</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'listings' %}?type=industrial" class="text-decoration-none">
+                    <div class="card-dark p-4 text-center h-100">
+                        <div style="font-size:2.5rem; margin-bottom:0.75rem;">🏭</div>
+                        <div class="fw-semibold mb-1">Industrial</div>
+                        <div class="small" style="color:var(--text-muted);">Warehouses & factories</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ CTA BANNER ════════════════════════════════════════════════════════ -->
+{% if not user.is_authenticated %}
+<section style="background: linear-gradient(135deg, #1a1500 0%, #2a1e00 50%, #1a1500 100%);
+                border-top:1px solid rgba(201,168,76,0.3); border-bottom:1px solid rgba(201,168,76,0.3);
+                padding: 4rem 0;">
+    <div class="container text-center">
+        <h2 class="serif" style="font-size:2.5rem; color:var(--text);">
+            Ready to Discover Your Land's Value?
+        </h2>
+        <p class="mt-2 mb-4" style="color:var(--text-muted); font-size:1.05rem;">
+            Create a free account and get instant, data-driven land price estimates.
+        </p>
+        <a href="{% url 'register' %}" class="btn-gold btn px-5 py-2" style="font-size:1rem;">
+            <i class="bi bi-person-plus me-2"></i>Create Free Account
+        </a>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

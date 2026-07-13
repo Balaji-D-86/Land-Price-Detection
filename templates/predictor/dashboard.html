@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard – LandValue{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <p class="small text-uppercase fw-bold mb-1" style="color:var(--gold); letter-spacing:2px;">
+                Welcome back
+            </p>
+            <h1 class="section-title mb-0">{{ user.username }}'s Dashboard</h1>
+            <div class="gold-line"></div>
+        </div>
+        <a href="{% url 'predict_form' %}" class="btn-gold btn">
+            <i class="bi bi-plus-lg me-2"></i>New Prediction
+        </a>
+    </div>
+
+    <!-- Stats row -->
+    <div class="row g-3 mb-5">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div style="font-size:1.8rem; margin-bottom:6px;">🔮</div>
+                <div class="stat-number">{{ stats.total|default:0 }}</div>
+                <div class="small" style="color:var(--text-muted);">My Predictions</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div style="font-size:1.8rem; margin-bottom:6px;">💰</div>
+                <div class="stat-number" style="font-size:1.3rem;">
+                    {% if stats.avg_price %}
+                    ₹{{ stats.avg_price|floatformat:0 }}
+                    {% else %}—{% endif %}
+                </div>
+                <div class="small" style="color:var(--text-muted);">Avg Predicted Price</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div style="font-size:1.8rem; margin-bottom:6px;">🏡</div>
+                <div class="stat-number">{{ site_stats.total_listings }}</div>
+                <div class="small" style="color:var(--text-muted);">Total Listings</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div style="font-size:1.8rem; margin-bottom:6px;">📊</div>
+                <div class="stat-number">{{ site_stats.total_data }}</div>
+                <div class="small" style="color:var(--text-muted);">Dataset Records</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prediction History Table -->
+    <div class="card-dark">
+        <div class="p-4 border-bottom" style="border-color:var(--border) !important;">
+            <h4 class="serif mb-0" style="color:var(--gold);">
+                <i class="bi bi-clock-history me-2"></i>Prediction History
+            </h4>
+        </div>
+
+        {% if predictions %}
+        <div class="table-responsive">
+            <table class="table table-dark-custom table-striped table-hover mb-0">
+                <thead>
+                    <tr style="border-bottom:2px solid var(--border);">
+                        <th class="px-4 py-3" style="color:var(--text-muted); font-weight:500; font-size:0.82rem; text-transform:uppercase; letter-spacing:1px;">#</th>
+                        <th class="py-3" style="color:var(--text-muted); font-weight:500; font-size:0.82rem; text-transform:uppercase; letter-spacing:1px;">Location</th>
+                        <th class="py-3" style="color:var(--text-muted); font-weight:500; font-size:0.82rem; text-transform:uppercase; letter-spacing:1px;">Size (sq.yd)</th>
+                        <th class="py-3" style="color:var(--text-muted); font-weight:500; font-size:0.82rem; text-transform:uppercase; letter-spacing:1px;">Type</th>
+                        <th class="py-3" style="color:var(--text-muted); font-weight:500; font-size:0.82rem; text-transform:uppercase; letter-spacing:1px;">Predicted Price</th>
+                        <th class="py-3" style="color:var(--text-muted); font-weight:500; font-size:0.82rem; text-transform:uppercase; letter-spacing:1px;">Confidence</th>
+                        <th class="py-3" style="color:var(--text-muted); font-weight:500; font-size:0.82rem; text-transform:uppercase; letter-spacing:1px;">Date</th>
+                        <th class="py-3"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pred in predictions %}
+                    <tr>
+                        <td class="px-4 py-3 small" style="color:var(--text-muted);">{{ forloop.counter }}</td>
+                        <td class="py-3">
+                            <div class="fw-semibold" style="font-size:0.9rem;">{{ pred.location }}</div>
+                        </td>
+                        <td class="py-3 small">{{ pred.land_size }}</td>
+                        <td class="py-3">
+                            <span class="badge-type badge-{{ pred.land_type }}">
+                                {{ pred.get_land_type_display }}
+                            </span>
+                        </td>
+                        <td class="py-3">
+                            <span style="color:var(--gold); font-weight:700; font-family:'Cormorant Garamond',serif; font-size:1.05rem;">
+                                ₹{{ pred.predicted_price|floatformat:0 }}
+                            </span>
+                        </td>
+                        <td class="py-3">
+                            <span class="badge"
+                                  style="font-size:0.72rem; padding:0.3rem 0.65rem;
+                                         background:{% if pred.confidence_level == 'High' %}rgba(46,160,67,0.2){% elif pred.confidence_level == 'Medium' %}rgba(201,168,76,0.2){% else %}rgba(218,54,51,0.2){% endif %};
+                                         color:{% if pred.confidence_level == 'High' %}var(--green){% elif pred.confidence_level == 'Medium' %}var(--gold){% else %}#f85149{% endif %};">
+                                {{ pred.confidence_level }}
+                            </span>
+                        </td>
+                        <td class="py-3 small" style="color:var(--text-muted);">
+                            {{ pred.predicted_at|date:"d M Y" }}
+                        </td>
+                        <td class="py-3">
+                            <a href="{% url 'delete_prediction' pred.pk %}"
+                               class="btn btn-sm"
+                               style="color:#f85149; background:rgba(218,54,51,0.1); border:1px solid rgba(218,54,51,0.2); border-radius:6px; font-size:0.75rem; padding:2px 8px;"
+                               onclick="return confirm('Remove this prediction from history?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-5 text-center">
+            <div style="font-size:4rem; margin-bottom:1rem; opacity:0.4;">🔮</div>
+            <h5 class="serif">No predictions yet</h5>
+            <p class="small mb-4" style="color:var(--text-muted);">
+                Make your first land price prediction to see your history here.
+            </p>
+            <a href="{% url 'predict_form' %}" class="btn-gold btn px-4">
+                <i class="bi bi-calculator me-2"></i>Predict Land Price
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick links row -->
+    <div class="row g-3 mt-4">
+        <div class="col-md-4">
+            <a href="{% url 'predict_form' %}" class="text-decoration-none">
+                <div class="card-dark p-4 text-center h-100">
+                    <div style="font-size:2rem; margin-bottom:8px;">🔮</div>
+                    <div class="fw-semibold">New Prediction</div>
+                    <div class="small mt-1" style="color:var(--text-muted);">Estimate any land price</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'listings' %}" class="text-decoration-none">
+                <div class="card-dark p-4 text-center h-100">
+                    <div style="font-size:2rem; margin-bottom:8px;">🏡</div>
+                    <div class="fw-semibold">Browse Listings</div>
+                    <div class="small mt-1" style="color:var(--text-muted);">{{ site_stats.total_listings }} plots available</div>
+                </div>
+            </a>
+        </div>
+        {% if user.is_staff %}
+        <div class="col-md-4">
+            <a href="/admin/" class="text-decoration-none">
+                <div class="card-dark p-4 text-center h-100">
+                    <div style="font-size:2rem; margin-bottom:8px;">⚙️</div>
+                    <div class="fw-semibold">Admin Panel</div>
+                    <div class="small mt-1" style="color:var(--text-muted);">Manage data & listings</div>
+                </div>
+            </a>
+        </div>
+        {% else %}
+        <div class="col-md-4">
+            <div class="card-dark p-4 text-center h-100">
+                <div style="font-size:2rem; margin-bottom:8px;">📊</div>
+                <div class="fw-semibold">Dataset Size</div>
+                <div class="small mt-1" style="color:var(--text-muted);">{{ site_stats.total_data }} reference records</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

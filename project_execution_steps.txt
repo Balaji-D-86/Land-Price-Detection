@@ -1,0 +1,16 @@
+Run all the command in mysql 
+follow the mysql_setup.sql file
+
+pip install -r requirements.txt
+
+py manage.py makemigrations predictor
+
+py manage.py  migrate
+
+py manage.py seed_data
+
+py manage.py createsuperuser
+    admin
+    admin
+
+py manage.py runserver
